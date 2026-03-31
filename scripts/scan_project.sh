@@ -30,17 +30,17 @@ PROJECT_NAME=""
 DESCRIPTION=""
 
 if [[ -f package.json ]]; then
-  PROJECT_NAME=$(grep -o '"name"[[:space:]]*:[[:space:]]*"[^"]*"' package.json | head -1 | sed 's/"name"[[:space:]]*:[[:space:]]*"//;s/"$//')
-  DESCRIPTION=$(grep -o '"description"[[:space:]]*:[[:space:]]*"[^"]*"' package.json | head -1 | sed 's/"description"[[:space:]]*:[[:space:]]*"//;s/"$//')
+  PROJECT_NAME=$(grep -o '"name"[[:space:]]*:[[:space:]]*"[^"]*"' package.json | head -1 | sed 's/"name"[[:space:]]*:[[:space:]]*"//;s/"$//' || true)
+  DESCRIPTION=$(grep -o '"description"[[:space:]]*:[[:space:]]*"[^"]*"' package.json | head -1 | sed 's/"description"[[:space:]]*:[[:space:]]*"//;s/"$//' || true)
 elif [[ -f Cargo.toml ]]; then
-  PROJECT_NAME=$(grep -m1 '^name' Cargo.toml | sed 's/name[[:space:]]*=[[:space:]]*"//;s/"$//')
-  DESCRIPTION=$(grep -m1 '^description' Cargo.toml | sed 's/description[[:space:]]*=[[:space:]]*"//;s/"$//')
+  PROJECT_NAME=$(grep -m1 '^name' Cargo.toml | sed 's/name[[:space:]]*=[[:space:]]*"//;s/"$//' || true)
+  DESCRIPTION=$(grep -m1 '^description' Cargo.toml | sed 's/description[[:space:]]*=[[:space:]]*"//;s/"$//' || true)
 elif [[ -f pyproject.toml ]]; then
-  PROJECT_NAME=$(grep -m1 '^name' pyproject.toml | sed 's/name[[:space:]]*=[[:space:]]*"//;s/"$//')
-  DESCRIPTION=$(grep -m1 '^description' pyproject.toml | sed 's/description[[:space:]]*=[[:space:]]*"//;s/"$//')
+  PROJECT_NAME=$(grep -m1 '^name' pyproject.toml | sed 's/name[[:space:]]*=[[:space:]]*"//;s/"$//' || true)
+  DESCRIPTION=$(grep -m1 '^description' pyproject.toml | sed 's/description[[:space:]]*=[[:space:]]*"//;s/"$//' || true)
 elif [[ -f go.mod ]]; then
   # Go module paths can end with a semantic import version like /v2; strip it before deriving the repo name.
-  MODULE_PATH=$(grep -m1 '^module' go.mod | sed 's/module[[:space:]]*//; s|//.*$||; s/^[[:space:]]*//; s/[[:space:]]*$//')
+  MODULE_PATH=$(grep -m1 '^module' go.mod | sed 's/module[[:space:]]*//; s|//.*$||; s/^[[:space:]]*//; s/[[:space:]]*$//' || true)
   CLEANED_MODULE_PATH=$(printf '%s' "$MODULE_PATH" | sed -E 's@/v[0-9]+$@@')
   PROJECT_NAME=$(basename "$CLEANED_MODULE_PATH")
 fi
